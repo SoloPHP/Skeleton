@@ -5,13 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.4.0] - 2026-11-10
 
 ### Changed
 
 - solophp/repository 1.4. A row read by the id of a route comes from `ReadQuery::findOrFail()`, and
   `ErrorMiddleware` answers its `RecordNotFoundException` with 404 `NOT_FOUND`, as before. An id no row
   can have, such as `/tasks/007`, is still a 404.
+- The README links the optional packages to their documentation sites, where they have one.
 
 ### Removed
 
@@ -20,8 +21,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Upgrading from 1.3.0
 
-- Require `"solophp/repository": "^1.4"`, add the `RecordNotFoundException` arm to `ErrorMiddleware`
-  and replace `Records::findOrFail($repository, $id)` with `$repository->read()->findOrFail($id)`.
+- `create-project` gives the new version. An existing copy needs `"solophp/repository": "^1.4"` in
+  `composer.json`, the `RecordNotFoundException` arm of `ErrorMiddleware` from this release, and
+  `$repository->read()->findOrFail($id)` in place of `Records::findOrFail($repository, $id)`.
 
 ## [1.3.0] - 2026-11-01
 
