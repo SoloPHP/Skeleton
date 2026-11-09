@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- solophp/repository 1.4. A row read by the id of a route comes from `ReadQuery::findOrFail()`, and
+  `ErrorMiddleware` answers its `RecordNotFoundException` with 404 `NOT_FOUND`, as before. An id no row
+  can have, such as `/tasks/007`, is still a 404.
+
+### Removed
+
+- `App\Support\Records` and `App\Http\Exceptions\NotFoundException`: `findOrFail()` of the repository
+  and its `RecordNotFoundException` do their job.
+
+### Upgrading from 1.3.0
+
+- Require `"solophp/repository": "^1.4"`, add the `RecordNotFoundException` arm to `ErrorMiddleware`
+  and replace `Records::findOrFail($repository, $id)` with `$repository->read()->findOrFail($id)`.
+
 ## [1.3.0] - 2026-11-01
 
 ### Changed

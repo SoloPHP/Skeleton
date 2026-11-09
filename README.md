@@ -73,21 +73,20 @@ src/
     Home/HomeController.php   the root endpoint: a module of one invokable handler
   Http/                       the transport, the same for every module
     JsonResponse.php          the {"data": ...} / {"error": ...} shape
-    Exceptions/               HttpException, NotFoundException, ConflictException
+    Exceptions/               HttpException, ConflictException
     Middleware/               ErrorMiddleware, JsonBodyMiddleware, RequireJsonMiddleware
   Input/                      the stages of reading a request, reusable by any module
     Casters/                  SortCaster (?sort=-created_at), ContainsCaster (?q → %q%)
     PostProcessors/           DateRangePostProcessor (?created[from|to] → conditions)
     Generators/               UuidGenerator (a version 4 uuid)
   Validation/UniqueRule.php   a rule of the application's own: unique:tasks,title,{id}
-  Support/Records.php         a row or a 404, in one place
   Database/Migrator.php
   Providers/                  Http, Logging, Database, Input
 storage/                      SQLite database, logs, route cache
 tests/Feature/                requests through the whole application
 ```
 
-`src/Modules/` holds the application's own code: a module (`Task`, `Home`) owns the classes of one thing — a table or a single endpoint — and nothing else uses them, so a module may have no model at all. Everything outside `Modules/` is the framework of the application, the same for every module: `Http` is the transport, and `Input`, `Validation`, `Support`, `Database` and `Providers` are what a module may reach for. A class of one module, such as `SubtaskListNormalizer`, lives in that module even if it extends a package's interface; a class of a folder of a role lives there even if only one module calls it yet.
+`src/Modules/` holds the application's own code: a module (`Task`, `Home`) owns the classes of one thing — a table or a single endpoint — and nothing else uses them, so a module may have no model at all. Everything outside `Modules/` is the framework of the application, the same for every module: `Http` is the transport, and `Input`, `Validation`, `Database` and `Providers` are what a module may reach for. A class of one module, such as `SubtaskListNormalizer`, lives in that module even if it extends a package's interface; a class of a folder of a role lives there even if only one module calls it yet.
 
 ## How a request runs
 
@@ -98,7 +97,7 @@ tests/Feature/                requests through the whole application
 5. The repository reads or writes the table and hydrates `Task` models.
 6. `TaskResource` turns a model into an array, and `JsonResponse` writes it into the response.
 
-Errors are thrown, never built by hand. `ErrorMiddleware` maps them to responses: 422 for validation, the status of an `HttpException`, 404/405 from routing, and 500 for anything else. A 500 is logged, and its details reach the response only when `APP_DEBUG=true`.
+Errors are thrown, never built by hand. `ErrorMiddleware` maps them to responses: 422 for validation, the status of an `HttpException`, 404 for a row `findOrFail()` does not find, 404/405 from routing, and 500 for anything else. A 500 is logged, and its details reach the response only when `APP_DEBUG=true`.
 
 ## Filtering a list
 
@@ -141,7 +140,7 @@ A field left null is not in the group, so a filter nobody sent narrows nothing. 
 {"error": "CONFLICT"}   // a unique value another request took first
 ```
 
-An id no primary key can take — `/tasks/007`, a number past the PHP integer range — names no row, so it is a 404, not a 500.
+A row is read by the id of the route with `$this->tasks->read()->findOrFail($id)`. An id no primary key can take — `/tasks/007`, a number past the PHP integer range — names no row either, so it is a 404, not a 500.
 
 ## Validation
 

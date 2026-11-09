@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Task;
 
 use App\Http\JsonResponse;
-use App\Support\Records;
 use App\Modules\Task\Inputs\TaskIndexInput;
 use App\Modules\Task\Inputs\TaskStoreInput;
 use App\Modules\Task\Inputs\TaskUpdateInput;
-use App\Modules\Task\Models\Task;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Solo\Input\InputFactory;
@@ -59,7 +57,7 @@ final readonly class TaskController
         ResponseInterface $response,
         array $params,
     ): ResponseInterface {
-        return JsonResponse::data($response, TaskResource::make($this->find($params['id'])));
+        return JsonResponse::data($response, TaskResource::make($this->tasks->read()->findOrFail($params['id'])));
     }
 
     public function store(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
@@ -82,7 +80,7 @@ final readonly class TaskController
         $input = $this->inputs->fromBody(TaskUpdateInput::class, $request, route: $params);
 
         // A partial input gives only the fields the client sent
-        $task = $this->tasks->change($this->find($input->id), Inputs::toArray($input));
+        $task = $this->tasks->change($this->tasks->read()->findOrFail($input->id), Inputs::toArray($input));
 
         return JsonResponse::data($response, TaskResource::make($task));
     }
@@ -93,13 +91,8 @@ final readonly class TaskController
         ResponseInterface $response,
         array $params,
     ): ResponseInterface {
-        $this->tasks->delete($this->find($params['id'])->id);
+        $this->tasks->delete($this->tasks->read()->findOrFail($params['id'])->id);
 
         return $response->withStatus(204);
-    }
-
-    private function find(int|string $id): Task
-    {
-        return Records::findOrFail($this->tasks, $id);
     }
 }
