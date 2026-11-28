@@ -1,0 +1,19 @@
+{
+  "name": "solophp-skeleton-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/bundle-app.mjs && vite --host 127.0.0.1",
+    "build": "node scripts/bundle-app.mjs && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/bundle-app.mjs && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@php-wasm/universal": "3.1.66",
+    "@php-wasm/web-8-4": "3.1.66"
+  },
+  "devDependencies": {
+    "@php-wasm/node-8-4": "3.1.66",
+    "vite": "^8.4.0"
+  }
+}

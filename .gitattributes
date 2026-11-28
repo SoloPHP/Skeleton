@@ -5,3 +5,4 @@
 /.phpunit.cache export-ignore
 /.gitattributes export-ignore
 .DS_Store export-ignore
+/demo export-ignore

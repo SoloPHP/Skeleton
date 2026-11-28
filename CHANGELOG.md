@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-11-28
+
+### Added
+
+- A [browser playground](https://solophp.github.io/Skeleton/) that runs the real task API with
+  PHP 8.4 and SQLite. Create a task, try invalid input, or explore the other guided examples.
+- An interactive request diagram explains each package’s role and shows where processing stops
+  when a form or address is rejected. The HTTP response, PHP source and SQLite rows are available
+  in a separate panel.
+- A GitHub Pages workflow builds, tests and publishes the playground. Composer distribution
+  archives exclude the demo.
+
+### Changed
+
+- Updated the PHP dependencies to Doctrine DBAL 4.6, Nyholm PSR-7 1.8.3, Solo Container 4.1,
+  Contracts 1.9, Repository 1.7 and Validator 4.3. The task API is unchanged.
+- Updated the development tools to PHPStan 2.3, PHPUnit 13 on PHP 8.4.1 or later, and PHP_CodeSniffer 4.
+  The browser playground now builds with Vite 8.4.
+
 ## [1.4.0] - 2026-11-10
 
 ### Changed

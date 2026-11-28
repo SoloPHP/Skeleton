@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <meta
+      name="description"
+      content="Build a task list and see how the SoloPHP packages work together. An interactive PHP demo that runs in your browser."
+    />
+    <title>SoloPHP Playground</title>
+    <link rel="icon" type="image/png" href="./solophp-logo.png" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a
+        class="brand"
+        href="https://solophp.github.io/"
+        aria-label="SoloPHP documentation"
+      >
+        <img src="./solophp-logo.png" width="104" height="104" alt="SoloPHP" />
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <span class="header-label">Playground</span>
+      <nav aria-label="External resources">
+        <a href="https://solophp.github.io/guide/getting-started.html"
+          >Documentation</a
+        >
+        <a href="https://github.com/SoloPHP/Skeleton">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>Try SoloPHP with a task list</h1>
+          <p class="intro-copy">
+            Create a task, try leaving its title blank, or filter the list. Each
+            example shows what PHP did and which package handled it.
+          </p>
+        </div>
+        <div class="runtime-card">
+          <p>Runs in this browser. Reset to restore the sample tasks.</p>
+          <div class="runtime-footer">
+            <span id="runtime-status" role="status">Starting PHP…</span>
+            <button id="reset" type="button" disabled>Reset demo</button>
+          </div>
+        </div>
+      </section>
+      <p id="notice" class="notice" role="alert" hidden></p>
+      <div class="lab">
+        <aside class="sidebar" aria-label="Examples">
+          <h2 class="sidebar-heading">Examples</h2>
+          <nav id="scenarios" aria-label="Choose an example"></nav>
+          <div class="mobile-lessons">
+            <label for="lesson-picker">Choose an example</label>
+            <select id="lesson-picker"></select>
+          </div>
+        </aside>
+        <section class="workspace" aria-labelledby="experiment-title">
+          <h2 id="experiment-title">Create a task</h2>
+          <p id="experiment-description" class="experiment-description"></p>
+          <div class="experiment-grid">
+            <form id="lesson-form" class="lesson-card">
+              <fieldset id="lesson-fields" disabled>
+                <legend>Try it</legend>
+                <p id="instruction" class="hint"></p>
+                <div id="controls"></div>
+                <div class="lesson-actions">
+                  <button class="primary" id="try" type="submit">
+                    Create task
+                  </button>
+                  <button class="secondary" id="fix" type="button" hidden>
+                    Fill in valid values
+                  </button>
+                </div>
+              </fieldset>
+            </form>
+            <section
+              class="lesson-card result-card"
+              aria-labelledby="result-heading"
+            >
+              <h3 id="result-heading">Result</h3>
+              <div id="lesson-result" role="status" aria-atomic="true">
+                <p class="hint">Starting PHP…</p>
+              </div>
+            </section>
+          </div>
+          <section
+            id="request-flow"
+            class="request-flow"
+            aria-labelledby="flow-title"
+          >
+            <h3 id="flow-title">From click to result</h3>
+            <p class="hint" data-flow-message></p>
+            <ol
+              class="flow-track"
+              role="list"
+              aria-label="Order of request steps"
+            ></ol>
+            <div
+              id="flow-detail"
+              class="flow-detail"
+              data-flow-detail
+              aria-live="polite"
+            >
+              <h4></h4>
+              <p></p>
+              <dl class="flow-evidence" hidden></dl>
+            </div>
+            <p class="flow-note">
+              Illustrated from this example and its response.
+            </p>
+          </section>
+          <details id="technical" class="technical">
+            <summary>Request, response and PHP code</summary>
+            <p class="hint">
+              Run your own API request or inspect the response to the last
+              action.
+            </p>
+            <form id="request-form">
+              <fieldset id="request-fields" disabled>
+                <legend class="sr-only">API request</legend>
+                <div class="request-bar">
+                  <label class="sr-only" for="method">HTTP method</label>
+                  <select id="method">
+                    <option>GET</option>
+                    <option>POST</option>
+                    <option>PATCH</option>
+                    <option>DELETE</option>
+                    <option>PUT</option>
+                    <option>OPTIONS</option>
+                  </select>
+                  <label class="sr-only" for="path">API path</label>
+                  <input id="path" spellcheck="false" required />
+                  <button class="primary" id="run" type="submit">
+                    Run request
+                  </button>
+                </div>
+                <label class="editor-label" for="body"
+                  >Request body (JSON)</label
+                >
+                <textarea id="body" spellcheck="false" rows="5"></textarea>
+              </fieldset>
+            </form>
+            <div id="request-status" role="status" class="hint" hidden></div>
+            <div class="inspector" aria-label="Request inspector">
+              <div class="inspector-header">
+                <span id="response-route">No request yet</span>
+                <span id="response-meta"></span>
+              </div>
+              <div
+                class="inspector-tabs"
+                role="tablist"
+                aria-label="Inspector view"
+              >
+                <button
+                  id="response-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="inspector-panel"
+                  data-tab="response"
+                >
+                  Response
+                </button>
+                <button
+                  id="source-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="inspector-panel"
+                  data-tab="source"
+                  tabindex="-1"
+                >
+                  PHP source
+                </button>
+                <button
+                  id="database-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="inspector-panel"
+                  data-tab="database"
+                  tabindex="-1"
+                >
+                  SQLite
+                </button>
+              </div>
+              <div id="inspector-caption" class="inspector-caption"></div>
+              <div
+                role="tabpanel"
+                id="inspector-panel"
+                aria-labelledby="response-tab"
+                tabindex="0"
+              >
+                <pre><code id="output"></code></pre>
+              </div>
+              <details id="headers-details" hidden>
+                <summary>Response headers</summary>
+                <pre id="headers"></pre>
+              </details>
+              <div class="inspector-foot">
+                <button id="copy" type="button" disabled>Copy</button>
+              </div>
+              <p id="copy-status" class="sr-only" role="status"></p>
+            </div>
+          </details>
+          <section class="task-board" aria-labelledby="tasks-title">
+            <div class="board-heading">
+              <div>
+                <h3 id="tasks-title">Tasks <span id="task-count"></span></h3>
+                <p class="hint">Use the checkbox to mark a task done.</p>
+              </div>
+              <form id="search-form" class="search">
+                <label class="sr-only" for="search">Search task titles</label>
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Search tasks"
+                  maxlength="100"
+                  disabled
+                />
+                <button
+                  id="search-button"
+                  class="secondary"
+                  type="submit"
+                  disabled
+                >
+                  Search
+                </button>
+              </form>
+            </div>
+            <div id="board-status" role="status" hidden></div>
+            <div id="task-list"><p class="hint">Loading sample tasks…</p></div>
+            <form id="add-form" class="add-form">
+              <label class="sr-only" for="new-title">New task title</label>
+              <input
+                id="new-title"
+                placeholder="New task title"
+                maxlength="255"
+                required
+                disabled
+              />
+              <button id="add-button" class="secondary" type="submit" disabled>
+                Add task
+              </button>
+            </form>
+          </section>
+        </section>
+      </div>
+      <footer>
+        <p>
+          Built with
+          <a href="https://github.com/SoloPHP/Skeleton">SoloPHP Skeleton</a> and
+          <a href="https://developer.wordpress.org/playground/">PHP.wasm</a>.
+        </p>
+        <a href="./THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+      </footer>
+    </main>
+    <noscript
+      >Enable JavaScript to run the SoloPHP demo in this browser.</noscript
+    >
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

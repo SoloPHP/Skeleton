@@ -4,6 +4,14 @@
 
 A starting point for an application built from [SoloPHP](https://github.com/SoloPHP) packages.
 
+**[Open live demo](https://solophp.github.io/Skeleton/)**
+
+Start with **Create a task**. Use the suggested title or type your own, then
+see what PHP saved and how the SoloPHP packages handled it. The demo runs PHP
+and SQLite in your browser. There’s nothing to install and no account to create.
+
+[Build or publish the playground](https://github.com/SoloPHP/Skeleton/tree/main/demo#readme)
+
 Solo is not a monolithic framework. It is a set of small, independent PSR packages, and each of them can be used alone or replaced by another PSR implementation. This skeleton shows how they fit together: a JSON API with one CRUD module, input validation, a database, error handling, logging and tests. It runs on SQLite, so there is no database server to set up first.
 
 ## Requirements
