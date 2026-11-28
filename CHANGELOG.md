@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-11-28
+
+### Fixed
+
+- The browser playground now starts in Safari and loads the sample tasks. Its worker retains the
+  initialized PHP instance for subsequent requests.
+
 ## [1.5.0] - 2026-11-28
 
 ### Added
