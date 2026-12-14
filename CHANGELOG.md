@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- solophp/repository 2.0.1. `DatabaseServiceProvider` registers one `Solo\Repository\Database` over the
+  DBAL connection, and `TaskRepository` extends `MappedRepository`, so it has no constructor of its own.
+  Reads are called on the repository, with `where()` for the filters, and `insertAndFetch()` and
+  `updateAndFetch()` return the stored task from the transaction that wrote it. The task API is
+  otherwise unchanged.
+- A task deleted between the read and the write of a PATCH is a 404 `NOT_FOUND`; it was a 500.
+
+### Upgrading from 1.5.1
+
+- `create-project` gives the new version. An existing copy needs `"solophp/repository": "^2.0.1"` in
+  `composer.json`, the `Database` service of `DatabaseServiceProvider` from this release, and the steps of
+  [Upgrading to 2.0](https://solophp.github.io/Repository/guide/upgrade) in its own repositories.
+- `findOrFail()` now throws `InvalidArgumentException`, a 500, for an id the mapping rejects, such as
+  `007`, `abc` or a number past the PHP integer range; it was a `RecordNotFoundException`, a 404. Give the
+  route the pattern `{id:[1-9][0-9]*}` and check the range as `TaskController::find()` does.
+
 ## [1.5.1] - 2026-11-28
 
 ### Fixed

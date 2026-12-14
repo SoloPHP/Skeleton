@@ -12,6 +12,7 @@ use Doctrine\DBAL\Connection;
 use Nyholm\Psr7\ServerRequest;
 use Nyholm\Psr7\Stream;
 use Psr\Http\Message\ResponseInterface;
+use Solo\Repository\RecordNotFoundException;
 use Solo\Validator\Field;
 use Tests\TestCase;
 
@@ -161,6 +162,7 @@ final class TaskTest extends TestCase
 
         // A number past the PHP integer range matches the pattern and the primary key still cannot hold it
         self::assertSame(404, $this->request('GET', '/tasks/99999999999999999999')->getStatusCode());
+        self::assertSame(404, $this->request('DELETE', '/tasks/99999999999999999999')->getStatusCode());
 
         // Neither of them touched the row
         self::assertSame('Read me', $this->data($this->request('GET', "/tasks/$id"))['title'] ?? null);
@@ -380,6 +382,17 @@ final class TaskTest extends TestCase
         // The `unique` rule passed, so the table's index is what answers here
         $this->expectException(ConflictException::class);
         $tasks->create(['uuid' => 'uuid-2', 'title' => 'Ship it']);
+    }
+
+    public function testATaskDeletedBeforeItsChangeIsNotFound(): void
+    {
+        $tasks = $this->app->container->get(TaskRepository::class);
+        $task = $tasks->create(['uuid' => 'uuid-1', 'title' => 'Ship it']);
+        $tasks->delete($task->id);
+
+        // ErrorMiddleware answers it with a 404
+        $this->expectException(RecordNotFoundException::class);
+        $tasks->change($task, ['title' => 'Shipped']);
     }
 
     public function testUniqueComparesTheKeyItIsGiven(): void

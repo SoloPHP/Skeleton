@@ -109,7 +109,7 @@ Errors are thrown, never built by hand. `ErrorMiddleware` maps them to responses
 
 ## Filtering a list
 
-`GET /tasks` narrows by the fields `TaskIndexInput` groups: `#[Group('criteria')]` makes them the criteria of a repository read, and `Inputs::group($input, 'criteria')` is what the controller passes to `page()`.
+`GET /tasks` narrows by the fields `TaskIndexInput` groups: `#[Group('criteria')]` makes them the criteria of a repository read, and `Inputs::group($input, 'criteria')` is what the controller passes to `where()`.
 
 ```php
 #[Caster(ContainsCaster::class)]
@@ -148,7 +148,7 @@ A field left null is not in the group, so a filter nobody sent narrows nothing. 
 {"error": "CONFLICT"}   // a unique value another request took first
 ```
 
-A row is read by the id of the route with `$this->tasks->read()->findOrFail($id)`. An id no primary key can take — `/tasks/007`, a number past the PHP integer range — names no row either, so it is a 404, not a 500.
+`GET` and `DELETE` read a row by the id of the route with `TaskController::find()`. An id no primary key can take — `/tasks/007`, a number past the PHP integer range — names no row either, so it is a 404, not a 500: the route's pattern rejects the first, and `find()` the second, before `findOrFail()` would throw `InvalidArgumentException` for it.
 
 ## Validation
 
@@ -165,7 +165,7 @@ A rule is a check, not a guarantee. The `tasks` table carries a unique index on 
 Take `src/Modules/Task` as the template:
 
 1. Add a migration to `database/migrations/` and run `composer migrate`. Migrations are applied once, by name: an edited migration does not run again, so delete `storage/database/app.sqlite` (or re-create your database) after changing one, and run `composer migrate` on the empty database.
-2. Add a readonly model in `Models/` and a repository that extends `Solo\Repository\Repository` with its `Mapping`.
+2. Add a readonly model in `Models/` and a repository that extends `Solo\Repository\MappedRepository` and returns its `Mapping` from `mapping()`.
 3. Add input classes for each endpoint that reads the request.
 4. Add a controller and a resource.
 5. Register the routes in a `XxxRoutes` class, then add `(new XxxRoutes())->register($r);` to `config/routes.php`.

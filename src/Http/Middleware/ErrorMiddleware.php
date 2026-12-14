@@ -52,7 +52,7 @@ final readonly class ErrorMiddleware implements MiddlewareInterface
                 ['fields' => $e->getErrors()],
             ),
             $e instanceof HttpException => JsonResponse::error($response, $e->errorCode, $e->status),
-            // A row read by an id from the request, or an id no row can have: findOrFail()
+            // No row has the id of the request: findOrFail()
             $e instanceof RecordNotFoundException => JsonResponse::error($response, 'NOT_FOUND', 404),
             // 404, 405 with its Allow header, 400 for a malformed route parameter
             $e instanceof RoutingException => $e->applyTo(

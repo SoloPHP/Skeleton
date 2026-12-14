@@ -8,11 +8,13 @@ use App\Http\JsonResponse;
 use App\Modules\Task\Inputs\TaskIndexInput;
 use App\Modules\Task\Inputs\TaskStoreInput;
 use App\Modules\Task\Inputs\TaskUpdateInput;
+use App\Modules\Task\Models\Task;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Solo\Input\InputFactory;
 use Solo\Input\Inputs;
 use Solo\Repository\PageRequest;
+use Solo\Repository\RecordNotFoundException;
 use Solo\Router\UrlGenerator;
 
 /**
@@ -40,7 +42,8 @@ final readonly class TaskController
 
         // The id ends the requested order, so tasks created in the same second keep their
         // pages, and a page shorter than its size gives the total without counting.
-        $tasks = $this->tasks->read()->page(new PageRequest($input->page, $input->per_page, $input->sort), $criteria);
+        $tasks = $this->tasks->where($criteria)
+            ->page(new PageRequest($input->page, $input->per_page, $input->sort));
 
         return JsonResponse::page($response, $tasks->map(TaskResource::make(...)));
     }
@@ -57,7 +60,7 @@ final readonly class TaskController
         ResponseInterface $response,
         array $params,
     ): ResponseInterface {
-        return JsonResponse::data($response, TaskResource::make($this->tasks->read()->findOrFail($params['id'])));
+        return JsonResponse::data($response, TaskResource::make($this->find($params['id'])));
     }
 
     public function store(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
@@ -80,7 +83,7 @@ final readonly class TaskController
         $input = $this->inputs->fromBody(TaskUpdateInput::class, $request, route: $params);
 
         // A partial input gives only the fields the client sent
-        $task = $this->tasks->change($this->tasks->read()->findOrFail($input->id), Inputs::toArray($input));
+        $task = $this->tasks->change($this->tasks->findOrFail($input->id), Inputs::toArray($input));
 
         return JsonResponse::data($response, TaskResource::make($task));
     }
@@ -91,8 +94,22 @@ final readonly class TaskController
         ResponseInterface $response,
         array $params,
     ): ResponseInterface {
-        $this->tasks->delete($this->tasks->read()->findOrFail($params['id'])->id);
+        $this->tasks->delete($this->find($params['id'])->id);
 
         return $response->withStatus(204);
+    }
+
+    /**
+     * The route's pattern gives a canonical id, but maybe one past the PHP integer
+     * range. findOrFail() rejects it as an invalid argument; to the client it is
+     * the id of no row, so a 404 as well.
+     */
+    private function find(string $id): Task
+    {
+        $key = filter_var($id, FILTER_VALIDATE_INT);
+
+        return $key === false
+            ? throw new RecordNotFoundException('tasks', $id)
+            : $this->tasks->findOrFail($key);
     }
 }

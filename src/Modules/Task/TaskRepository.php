@@ -8,40 +8,33 @@ use App\Http\Exceptions\ConflictException;
 use App\Modules\Task\Models\Subtask;
 use App\Modules\Task\Models\Task;
 use DateTimeImmutable;
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\DBAL\Types\Types;
-use LogicException;
+use Solo\Repository\MappedRepository;
 use Solo\Repository\Mapping;
-use Solo\Repository\Repository;
+use Solo\Repository\Type;
+use Solo\Repository\UniqueConstraintViolationException;
 
 /**
- * The `tasks` table. Repository gives the reads and writes; the subclass fixes
- * the mapping and adds what every write needs: its timestamps, and a subtask
- * list the column can read back.
+ * The `tasks` table. MappedRepository gives the reads and writes; the subclass
+ * names the mapping and adds what every write needs: its timestamps, and a
+ * subtask list the column can read back.
  *
- * @extends Repository<Task>
+ * @extends MappedRepository<Task>
  */
-final readonly class TaskRepository extends Repository
+final readonly class TaskRepository extends MappedRepository
 {
-    public function __construct(Connection $connection)
-    {
-        parent::__construct($connection, self::mapping());
-    }
-
     /** @return Mapping<Task> */
     public static function mapping(): Mapping
     {
         return new Mapping(
             table: 'tasks',
             columns: [
-                'id' => Types::INTEGER,
-                'uuid' => Types::STRING,
-                'title' => Types::STRING,
-                'done' => Types::BOOLEAN,
-                'subtasks' => Types::JSON,
-                'created_at' => Types::DATETIME_IMMUTABLE,
-                'updated_at' => Types::DATETIME_IMMUTABLE,
+                'id' => Type::Integer,
+                'uuid' => Type::String,
+                'title' => Type::String,
+                'done' => Type::Boolean,
+                'subtasks' => Type::Json,
+                'created_at' => Type::DateTime,
+                'updated_at' => Type::DateTime,
             ],
             hydrate: self::hydrate(...),
         );
@@ -81,13 +74,11 @@ final readonly class TaskRepository extends Repository
             + ['created_at' => $now, 'updated_at' => $now];
 
         try {
-            $id = $this->insertGetId($fields);
+            return $this->insertAndFetch($fields);
         } catch (UniqueConstraintViolationException) {
             // The `unique` rule passed, so another row took the value in between
             throw new ConflictException();
         }
-
-        return $this->read()->find($id) ?? throw new LogicException("Task $id is missing right after its insert");
     }
 
     /** @param array<string, mixed> $changes Only the fields to change */
@@ -98,12 +89,13 @@ final readonly class TaskRepository extends Repository
         }
 
         try {
-            $this->update($task->id, $this->withSubtaskDefaults($changes) + ['updated_at' => new DateTimeImmutable()]);
+            return $this->updateAndFetch(
+                $task->id,
+                $this->withSubtaskDefaults($changes) + ['updated_at' => new DateTimeImmutable()],
+            );
         } catch (UniqueConstraintViolationException) {
             throw new ConflictException();
         }
-
-        return $this->read()->find($task->id) ?? throw new LogicException("Task $task->id is missing after its update");
     }
 
     /**
