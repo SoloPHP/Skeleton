@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-12-30
+
+### Added
+
+- Composer now suggests `solophp/auth` for applications that need sign-in. The README links to a
+  [bearer authentication guide](https://solophp.github.io/guide/authentication.html) covering login,
+  a protected profile endpoint and logout. The starter's routes remain public by default.
+
+### Changed
+
+- Raised the minimum versions of `solophp/application` to 4.1 and `solophp/router` to 4.3.
+  Router 4.3 can read existing 4.2 route caches.
+- Raised the minimum versions of `solophp/contracts` to 1.9.1, `solophp/dotenv` to 2.0.1,
+  `solophp/http-emitter` to 1.0.1 and `solophp/logger` to 2.0.1.
+- Removed the archived `solophp/session` package from the README's recommendations.
+
 ## [1.6.1] - 2026-12-16
 
 ### Changed
