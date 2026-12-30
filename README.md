@@ -202,9 +202,19 @@ composer check   # all three
 - Delete `storage/cache/routes.php` on each deploy. The next request builds it again.
 - Make `storage/` writable by PHP.
 
+## Optional authentication
+
+The starter's routes are public. To add sign-in, install [solophp/auth](https://solophp.github.io/Auth/) in your project.
+
+```bash
+composer require "solophp/auth:^1.0"
+```
+
+[Add authentication to the JSON API](https://solophp.github.io/guide/authentication.html) walks through signing in at `POST /login`, protecting `GET /me` with PSR-15 middleware and revoking the bearer token at `POST /logout`. The example uses SQLite for accounts and Redis for login attempts and sessions.
+
 ## More Solo packages
 
-Add them when the application needs them: [Event-Dispatcher](https://solophp.github.io/Event-Dispatcher/), [Cache](https://solophp.github.io/Cache/), [Job-Queue](https://solophp.github.io/Job-Queue/), [HTTP-Client](https://solophp.github.io/HTTP-Client/), [Session](https://github.com/SoloPHP/Session), [Inertia](https://solophp.github.io/Inertia/). Each one gets a provider in `src/Providers/` and a line in `config/providers.php`.
+You can also add [Event-Dispatcher](https://solophp.github.io/Event-Dispatcher/), [Cache](https://solophp.github.io/Cache/), [Job-Queue](https://solophp.github.io/Job-Queue/), [HTTP-Client](https://solophp.github.io/HTTP-Client/) or [Inertia](https://solophp.github.io/Inertia/). Define a provider in `src/Providers/` and register it in `config/providers.php`.
 
 ## License
 
